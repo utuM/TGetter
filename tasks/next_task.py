@@ -5,17 +5,23 @@ either a link such as [proxy-support](proxy-support.md) or a plain name. Depends
 names of other tasks separated by commas, or "-", or nothing.
 
 Run:  python tasks/next_task.py                        prints the task to take, or why there is none
-      python tasks/next_task.py --allow-dirty          the same, but starts a new task even when the
-                                                       previous changes are not committed or pushed
+      python tasks/next_task.py --allow-dirty          the same, but allows uncommitted changes when a
+                                                       new task is given out
       python tasks/next_task.py set <name> <status>    changes the status of one task
 
-Before a new task (status todo) is given out, the git working tree must be clean and, when the
-branch has an upstream, every commit must be pushed. A task that an earlier session left
-unfinished is given out on a dirty tree too, because the uncommitted changes are its own.
+Before a new task (status todo) is given out, the repository must be ready for it: the current
+branch is the default branch of origin (master or main), the working tree is clean, nothing is
+left unpushed, and the branch is not behind its upstream as far as the last fetch knows. A task
+that an earlier session left unfinished is given out on a dirty tree too, because the
+uncommitted changes are its own.
+
+Every task is done on its own branch, task/<name>. Setting a todo task to "in progress" while on
+the default branch creates that branch and switches to it before the status is written, so the
+status change and all the work of the task end up in the same pull request.
 
 Exit codes: 0 when a task is printed or a status is changed, 1 when there is nothing to take,
 2 when the list itself has a problem (a missing task, a cycle, an unknown status) or git cannot
-be used, 3 when the previous changes are not committed or pushed yet."""
+be used, 3 when the repository is not ready for a new task."""
 
 import os
 import re
@@ -30,7 +36,10 @@ STATUS_UNFINISHED = 'in progress'
 EXIT_TAKEN = 0
 EXIT_NOTHING = 1
 EXIT_PROBLEM = 2
-EXIT_NOT_COMMITTED = 3
+EXIT_NOT_READY = 3
+# Used only when git does not know the default branch of origin, for example without a remote.
+BASE_BRANCH_FALLBACK = 'main'
+BRANCH_PREFIX = 'task/'
 
 LINK = re.compile(r'^\[([^\]]+)\]\(([^)]+)\)$')
 SEPARATOR = re.compile(r'^\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)*\|?$')
@@ -150,13 +159,20 @@ def task_get_next(tasks):
 
 
 def task_set_status(list_path, name, status):
-    """Rewrites the Status cell of one row and keeps every other byte of the file as it was."""
+    """Rewrites the Status cell of one row and keeps every other byte of the file as it was.
+
+    When a todo task is set to "in progress", its branch is created and checked out first. If git
+    refuses, the status is left unchanged, so the list never claims a start that did not happen.
+    Returns the old status and the name of the branch that was created, or None."""
     if status not in STATUSES:
         raise ListProblem(f'"{status}" is not a known status; the known ones are: {", ".join(STATUSES)}.')
     lines, newline, tasks = table_read(list_path)
     task = next((t for t in tasks if t.name == name), None)
     if task is None:
         raise ListProblem(f'There is no task called "{name}" in the list.')
+    branch = None
+    if task.status == 'todo' and status == STATUS_UNFINISHED:
+        branch = git_switch_to_task_branch(name)
 
     # The header row is found again to learn which cell holds the status. Only that cell is
     # replaced, so the rest of the row and every other line stay exactly as they were.
@@ -171,7 +187,7 @@ def task_set_status(list_path, name, status):
 
     with open(list_path, 'wb') as f:
         f.write(newline.join(lines).encode('utf-8'))
-    return task.status
+    return task.status, branch
 
 
 def git_run(*args):
@@ -181,22 +197,70 @@ def git_run(*args):
                                 encoding='utf-8', errors='replace')
     except FileNotFoundError:
         raise ListProblem('git is not installed or not on PATH.')
-    return result.returncode, result.stdout.strip()
+    # On failure git explains the reason on stderr, so that text is returned instead.
+    output = result.stdout if result.returncode == 0 else (result.stderr or result.stdout)
+    return result.returncode, output.strip()
 
 
-def git_get_state():
-    """Returns the uncommitted changes as git status lines, and the number of unpushed commits.
+def git_get_base_branch():
+    """Returns the branch new tasks start from: the default branch of origin, as recorded by clone or
+    by "git remote set-head origin --auto", or the fallback name when git does not know it."""
+    code, ref = git_run('symbolic-ref', '--short', 'refs/remotes/origin/HEAD')
+    if code == 0 and ref.startswith('origin/'):
+        return ref[len('origin/'):]
+    return BASE_BRANCH_FALLBACK
 
-    The number is None when the branch has no upstream, because then there is nothing to compare
-    the local commits with."""
+
+def git_get_branch():
+    """Returns the name of the current branch, and fails when the folder is not a git repository."""
     code, _ = git_run('rev-parse', '--is-inside-work-tree')
     if code != 0:
         raise ListProblem('the project folder is not a git repository.')
+    code, branch = git_run('symbolic-ref', '--short', 'HEAD')
+    if code != 0:
+        raise ListProblem('HEAD is detached; switch to a branch first.')
+    return branch
+
+
+def git_get_state():
+    """Returns the uncommitted changes as git status lines, and the number of commits the current
+    branch is ahead of and behind its upstream.
+
+    Both numbers are None when the branch has no upstream, because then there is nothing to compare
+    the local commits with. "Behind" is only as fresh as the last fetch or pull."""
     _, status = git_run('status', '--porcelain')
     changes = [line for line in status.split('\n') if line.strip()]
-    code, ahead = git_run('rev-list', '--count', '@{upstream}..HEAD')
-    unpushed = int(ahead) if code == 0 and ahead.isdigit() else None
-    return changes, unpushed
+    code, counts = git_run('rev-list', '--left-right', '--count', '@{upstream}...HEAD')
+    parts = counts.split()
+    if code != 0 or len(parts) != 2 or not all(part.isdigit() for part in parts):
+        return changes, None, None
+    behind, ahead = int(parts[0]), int(parts[1])
+    return changes, ahead, behind
+
+
+def git_switch_to_task_branch(name):
+    """Creates the branch of a task from the default branch and switches to it.
+
+    Nothing happens when the task's branch is already the current one, for example when a session
+    sets the status again. Any other branch is refused, because the task must start from the
+    default branch."""
+    branch = BRANCH_PREFIX + name
+    current = git_get_branch()
+    if current == branch:
+        return None
+    base = git_get_base_branch()
+    if current != base:
+        raise ListProblem(f'a new task starts from {base}, but the current branch is {current}.')
+    code, _ = git_run('check-ref-format', '--branch', branch)
+    if code != 0:
+        raise ListProblem(f'"{branch}" is not a valid branch name; rename the task.')
+    code, _ = git_run('rev-parse', '--verify', '--quiet', 'refs/heads/' + branch)
+    if code == 0:
+        raise ListProblem(f'the branch {branch} already exists; delete or rename it first.')
+    code, output = git_run('switch', '-c', branch)
+    if code != 0:
+        raise ListProblem(f'git could not create {branch}: {output}')
+    return branch
 
 
 def main(argv):
@@ -208,7 +272,9 @@ def main(argv):
                 return EXIT_PROBLEM
             # A status such as "in progress" may arrive as two arguments when it is not quoted.
             name, status = argv[1], ' '.join(argv[2:]).lower()
-            old = task_set_status(list_path, name, status)
+            old, branch = task_set_status(list_path, name, status)
+            if branch:
+                print(f'Created and switched to the branch {branch}.')
             print(f'{name}: {old} -> {status}')
             return EXIT_TAKEN
 
@@ -222,27 +288,43 @@ def main(argv):
                 print(f'No task to take: {LIST_NAME} has no tasks.')
             return EXIT_NOTHING
 
-        # A new task must start from committed and pushed work, so that its changes can be
-        # reviewed and committed on their own. The owner may allow an exception explicitly.
-        if task.status == 'todo' and not allow_dirty:
-            changes, unpushed = git_get_state()
-            if changes or unpushed:
-                print(f'Not starting "{task.name}": the previous changes are not committed or pushed yet.')
-                for line in changes:
-                    print(f'  {line}')
-                if unpushed:
-                    print(f'  {unpushed} commit(s) not pushed')
-                print('Stop and ask the owner to commit and push, or to allow starting anyway.')
-                return EXIT_NOT_COMMITTED
-            if unpushed is None:
-                print('Note: the branch has no upstream, so unpushed commits were not checked.')
+        # A new task must start from the default branch with all earlier work committed, pushed
+        # and pulled, so that its branch holds only its own changes. Only uncommitted changes may
+        # be allowed by the owner; the branch rules have no exception.
+        branch = git_get_branch()
+        if task.status == 'todo':
+            changes, ahead, behind = git_get_state()
+            base = git_get_base_branch()
+            reasons = []
+            if branch != base:
+                reasons.append(f'the current branch is {branch}; switch to {base} first')
+            if changes and not allow_dirty:
+                reasons.append('there are uncommitted changes:')
+                reasons.extend('    ' + line for line in changes)
+            if ahead:
+                reasons.append(f'{ahead} commit(s) on {branch} are not pushed')
+            if behind:
+                reasons.append(f'{branch} is {behind} commit(s) behind its upstream; pull first')
+            if reasons:
+                print(f'Not starting "{task.name}":')
+                for reason in reasons:
+                    print(f'  {reason}')
+                print('Stop and ask the owner to get the repository ready.')
+                return EXIT_NOT_READY
+            if ahead is None:
+                print(f'Note: {branch} has no upstream, so unpushed and unpulled commits were not checked.')
         file_path = os.path.join(HERE, *task.file.split('/'))
         print(f'Task: {task.name}')
         print(f'Status: {task.status}')
         print(f'File: {os.path.relpath(file_path, os.path.dirname(HERE))}'
               + ('' if os.path.isfile(file_path) else '  (this file does not exist)'))
+        task_branch = BRANCH_PREFIX + task.name
         if task.status == STATUS_UNFINISHED:
             print('An earlier session did not finish this task: read its Notes before you continue.')
+            if branch != task_branch:
+                print(f'Warning: the task belongs on {task_branch}, but the current branch is {branch}.')
+        else:
+            print(f'Start it with: next_task.py set {task.name} in progress  (this creates {task_branch})')
         if len(chain) > 1:
             print('Taken because of dependencies: ' + ' -> '.join(chain))
         return EXIT_TAKEN
