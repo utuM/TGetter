@@ -6,12 +6,13 @@ The window's modules are described in tgetter/webapp/__init__.py.
 ## Tasks
 Run `.venv\Scripts\python tasks\next_task.py`. It prints the task to take and its file,
 or why there is none. Work on that task only.
-If it exits with code 3, the previous changes are not committed or pushed: show its output,
+If it exits with code 3, the repository is not ready for a new task: show its output,
 stop and wait. Use `--allow-dirty` only when the owner says so in this session.
-Change statuses only with `next_task.py set <name> <status>`: `in progress` when you start,
-`done` when every "Done when" item is met and all checks pass.
-If you stop before that, leave the task `in progress` and write in its Notes what is done
-and what is left.
+Change statuses only with `next_task.py set <name> <status>`.
+Start a task with `set <name> in progress`: it creates the branch `task/<name>` and switches to it.
+Set `done` when every "Done when" item is met and all checks pass.
+If you stop before that, leave the task `in progress` and write in the task file's Notes
+what is done and what is left.
 
 ## Checks — IMPORTANT
 1. After adding, changing or removing any project file, run
@@ -39,3 +40,4 @@ Stop, describe the proposal and wait for approval before you:
 - Change anything in `.venv\`, `.tools\`, `data\`, `backups\`, `dist\` or `~/.tgetter/`.
 - Run `tools\release.py keygen`, `sign` or `release`.
 - Print session contents, API hashes or phone numbers.
+- Run `git commit`, `git push` or anything else that changes git history; the owner commits.

@@ -1,2 +1,2 @@
-| Task | Status | Depends on | Notes |
-|------|--------|------------|-------|
+| Task | Status | Depends on |
+|------|--------|------------|
