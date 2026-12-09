@@ -13,7 +13,9 @@ Before a new task (status todo) is given out, the repository must be ready for i
 branch is the default branch of origin (master or main), the working tree is clean, nothing is
 left unpushed, and the branch is not behind its upstream as far as the last fetch knows. A task
 that an earlier session left unfinished is given out on a dirty tree too, because the
-uncommitted changes are its own.
+uncommitted changes are its own. Uncommitted Markdown files in tasks/ (the list and the task
+descriptions) never block a task: the owner adds tasks without a pull request of their own, and
+git carries those changes over to the task's branch, so they are committed with that task.
 
 Every task is done on its own branch, task/<name>. Setting a todo task to "in progress" while on
 the default branch creates that branch and switches to it before the status is written, so the
@@ -190,8 +192,11 @@ def task_set_status(list_path, name, status):
     return task.status, branch
 
 
-def git_run(*args):
-    """Runs one git command in the project folder and returns its exit code and output."""
+def git_run(*args, strip=True):
+    """Runs one git command in the project folder and returns its exit code and output.
+
+    Pass strip=False when leading spaces matter, as in "git status --porcelain", where the first
+    two columns of every line hold the status and may be spaces."""
     try:
         result = subprocess.run(['git', '-C', ROOT, *args], capture_output=True, text=True,
                                 encoding='utf-8', errors='replace')
@@ -199,7 +204,7 @@ def git_run(*args):
         raise ListProblem('git is not installed or not on PATH.')
     # On failure git explains the reason on stderr, so that text is returned instead.
     output = result.stdout if result.returncode == 0 else (result.stderr or result.stdout)
-    return result.returncode, output.strip()
+    return result.returncode, output.strip() if strip else output
 
 
 def git_get_base_branch():
@@ -222,20 +227,32 @@ def git_get_branch():
     return branch
 
 
+def change_is_task_file(line):
+    """Tells whether a line of "git status --porcelain" is about a Markdown file in tasks/."""
+    path = line[3:]
+    if ' -> ' in path:
+        path = path.split(' -> ', 1)[1]
+    path = path.strip().strip('"')
+    return path.startswith('tasks/') and path.endswith('.md')
+
+
 def git_get_state():
-    """Returns the uncommitted changes as git status lines, and the number of commits the current
-    branch is ahead of and behind its upstream.
+    """Returns the uncommitted changes as git status lines, split into the ones that block a new
+    task and the ones in task files, and the number of commits the current branch is ahead of and
+    behind its upstream.
 
     Both numbers are None when the branch has no upstream, because then there is nothing to compare
     the local commits with. "Behind" is only as fresh as the last fetch or pull."""
-    _, status = git_run('status', '--porcelain')
-    changes = [line for line in status.split('\n') if line.strip()]
+    _, status = git_run('status', '--porcelain', strip=False)
+    lines = [line for line in status.split('\n') if line.strip()]
+    changes = [line for line in lines if not change_is_task_file(line)]
+    task_changes = [line for line in lines if change_is_task_file(line)]
     code, counts = git_run('rev-list', '--left-right', '--count', '@{upstream}...HEAD')
     parts = counts.split()
     if code != 0 or len(parts) != 2 or not all(part.isdigit() for part in parts):
-        return changes, None, None
+        return changes, task_changes, None, None
     behind, ahead = int(parts[0]), int(parts[1])
-    return changes, ahead, behind
+    return changes, task_changes, ahead, behind
 
 
 def git_switch_to_task_branch(name):
@@ -293,7 +310,7 @@ def main(argv):
         # be allowed by the owner; the branch rules have no exception.
         branch = git_get_branch()
         if task.status == 'todo':
-            changes, ahead, behind = git_get_state()
+            changes, task_changes, ahead, behind = git_get_state()
             base = git_get_base_branch()
             reasons = []
             if branch != base:
@@ -313,6 +330,10 @@ def main(argv):
                 return EXIT_NOT_READY
             if ahead is None:
                 print(f'Note: {branch} has no upstream, so unpushed and unpulled commits were not checked.')
+            if task_changes:
+                print('Note: these task files are not committed; they will move to the task branch:')
+                for line in task_changes:
+                    print(f'    {line}')
         file_path = os.path.join(HERE, *task.file.split('/'))
         print(f'Task: {task.name}')
         print(f'Status: {task.status}')
