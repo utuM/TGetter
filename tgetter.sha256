@@ -1,9 +1,9 @@
 # SHA-256 of every file of TGetter. tgetter_app.py and the launcher check it before
 # running anything; tgetter.sha256.sig is the publisher's signature of this list.
-# Generated 2026-12-09 12:45. Line endings are normalised to LF.
+# Generated 2026-12-09 13:24. Line endings are normalised to LF.
 2246957a1ba5f0db24d3b692547be75df1c9fcf171c0c48dc35ceab3347a73e9  .gitignore
 02e735b3dfe1c32833eb550b7ff8ffa17f5f2bc3fa1e7bae61a8f5a3883ce398  .python-version
-86f9b6ebf0405f3dc06b88bee9e252c0521c00fb4c03d0a97140fa49bd8804c9  README.md
+ad17e811d727d4920b327030a72cb2822667d38aa17ad0be97a40b2f09754ae8  README.md
 14f3ba6fb6ba7e9e35627d537527310cdca1d31eb555feff7515c351836523da  install.bat
 6e824f3d85fa72a81195d61748aadac9675db9f658e22478b5196d5bc3120c52  install.ps1
 7acd50ae9b53f3e57df31b41128d4432766665668d30a24ce0dcd59b221a0bf3  install.sh
