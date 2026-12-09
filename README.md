@@ -12,9 +12,9 @@ A desktop app that downloads photos, videos, audio and, if you choose, other fil
 The first start installs everything into the app folder, with no admin rights and nothing installed system-wide:
 
 1. **uv** (a fixed version, checked against its SHA-256) goes into `.tools/uv`.
-2. uv installs **Python 3.13** into `.tools/python` and exactly the package versions locked in `uv.lock` (Telethon, pyaes, cryptg; uv checks each download against the hashes in the lock file) into `.venv`.
+2. uv installs **Python 3.13** into `.tools/python` and exactly the package versions locked in `uv.lock` (Telethon, pyaes for the encrypted session files, cryptg for fast downloads, and pywebview for the app window; uv checks each download against the hashes in the lock file) into `.venv`.
 
-`install.bat` / `install.sh` do only this installation step; run them again to repair an installation.
+`install.bat`, `install.ps1` and `install.sh` do only this installation step; run them again to repair an installation. On Windows, `install.bat` runs `install.ps1`, the installer itself (which can also be run from PowerShell); on Linux, use `install.sh`.
 
 ## The launcher
 
@@ -123,8 +123,8 @@ Data from older versions in `%APPDATA%\TGetter` (or `~/.config/TGetter`) is move
 | `pyproject.toml`, `uv.lock`, `.python-version` | The packages and their exact locked versions and hashes; the Python version |
 | `tg_launcher.py`, `tglauncher/` | The launcher: checks, updates (`github.py`, `release.py`), backups, signatures (`ed25519.py`, `integrity.py`), uv (`uvtool.py`), window (`ui.py`, with its parts `style.py`, `checks.py`, `updates.py`, `backups_dialog.py`, `common.py`, and `roundimg.py` for the drawn controls) |
 | `tgetter_app.py` | Starts the app: checks file integrity and the packages, then opens the window |
-| `tgetter.sha256`, `.sig` | SHA-256 of every app file, and the publisher's signature of that list |
-| `release-key.pub`, `update.json` | The publisher's public key; the GitHub repository updates come from |
+| `tgetter.sha256`, `.sig` | SHA-256 of every app file, and the publisher's signature of that list. The `.sig` file appears only after `tools/release.py sign` (which `release` also runs) and is not in a fresh checkout |
+| `release-key.pub`, `update.json` | The publisher's public key; the GitHub repository updates come from. `release-key.pub` appears only after `tools/release.py keygen` and is not in a fresh checkout |
 | `tools/release.py`, `tools/update_manifest.py` | Signing and building releases; regenerating the file list |
 | `tgetter/paths.py` | The data folder (portable mode, with fallback) and `config.json` |
 | `tgetter/deps.py` | Dependency check and pip install |
@@ -186,9 +186,9 @@ warning can be silenced on purpose with `# noqa` (Python) or `// lint-ignore` (s
 step needs Edge or Chrome and is skipped with a note without one; run it from PowerShell or cmd, as some sandboxed
 shells stop the browser.
 
-The tests copy the app into a temporary folder first, so your own `data` folder, sessions and signing key are never touched. `test_webapp.py` (the window's controller: sign-in through the page's prompts, chats, downloads, the "file exists" question, the file list, stop and cancel, sessions, photos) uses a fake Telegram client, and `test_launcher.py` fake GitHub and uv answers, so no network is needed.
+The tests copy the app into a temporary folder first, so your own `data` folder, sessions and signing key are never touched. `test_webapp.py` (the window's controller: sign-in through the page's prompts, chats, downloads, the "file exists" question, the file list, stop and cancel, sessions, photos) uses a fake Telegram client, and `test_launcher.py` fake GitHub and uv answers, so no network is needed. `test_launcher.py` covers the Ed25519 test vectors from RFC 8032, signing, tampered and incomplete release archives, updating, rollback after a failed update, backups and restore, and the launcher window.
 
 **Previewing the page in a browser:** `.venv\Scripts\python -m http.server 8766 --directory tgetter\web`, then open
 http://localhost:8766. Without pywebview the page runs on demo data (the demo password is `password`), so the design
-can be checked without signing in. `test_launcher.py` covers the Ed25519 test vectors from RFC 8032, signing, tampered and incomplete release archives, updating, rollback after a failed update, backups and restore, and the launcher window.
+can be checked without signing in.
 
