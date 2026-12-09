@@ -1,0 +1,14 @@
+{
+	"permissions": {
+		"deny": [
+			"Edit(~/.tgetter/**)",
+			"Read(~/.tgetter/**)",
+			"Edit(./.tools/**)",
+			"Edit(./.venv/**)",
+			"Edit(./backups/**)",
+			"Edit(./data/**)",
+			"Read(./data/**)",
+			"Edit(./dist/**)"
+		]
+	}
+}

@@ -1,0 +1,21 @@
+# Dependencies of TGetter, installed by uv (see tglauncher/uvtool.py).
+# uv.lock pins the exact versions and their SHA-256 hashes; the launcher installs them with
+# `uv sync --frozen`, so every copy runs exactly what the release was tested with.
+# The app's own version lives in tgetter/__init__.py (set by tools/release.py).
+
+[project]
+name = "tgetter"
+version = "0.0.0"
+description = "Desktop app for downloading photos, videos and audio from Telegram chats"
+requires-python = ">=3.13"
+dependencies = [
+    "telethon>=1.36",
+    "pyaes>=1.6",     # AES for the encrypted session files
+    "cryptg>=0.4",    # fast encryption for downloads
+    "pywebview>=6.0", # the window: HTML/CSS front end in the system web view (Edge WebView2, WebKitGTK)
+]
+
+[tool.uv]
+package = false
+# Supply-chain caution: ignore package versions published in the last two weeks.
+exclude-newer = "2 weeks"

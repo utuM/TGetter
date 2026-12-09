@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TGetter</title>
+<link rel="icon" href="logo-dark.png">
+<link rel="stylesheet" href="app.css">
+</head>
+<body data-theme="dark">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="4"/><path d="M4.5 20.5c1.2-3.8 4-5.6 7.5-5.6s6.3 1.8 7.5 5.6"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.4"/><path d="M8.5 10.5V7.8a3.5 3.5 0 0 1 7 0v2.7"/><circle cx="12" cy="15.5" r="1.1" fill="currentColor"/></symbol>
+    <symbol id="i-unlock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.4"/><path d="M8.5 10.5V7.8a3.5 3.5 0 0 1 6.8-1.2"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 15.5V4.5M7.5 9L12 4.5 16.5 9"/><path d="M4.5 15v3.5A1.5 1.5 0 0 0 6 20h12a1.5 1.5 0 0 0 1.5-1.5V15"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11.5M7.5 11L12 15.5 16.5 11"/><path d="M4.5 15v3.5A1.5 1.5 0 0 0 6 20h12a1.5 1.5 0 0 0 1.5-1.5V15"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.8 4.5v4.2h-4.2"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3.5 7.2A2.2 2.2 0 0 1 5.7 5h3.8l2 2.1h6.8a2.2 2.2 0 0 1 2.2 2.2v8.5a2.2 2.2 0 0 1-2.2 2.2H5.7a2.2 2.2 0 0 1-2.2-2.2z"/></symbol>
+    <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="M7 10l5 5 5-5"/></symbol>
+    <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="M10 7l5 5-5 5"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5.5 12.5l4 4 9-9"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></symbol>
+    <symbol id="i-image" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2.4"/><circle cx="9" cy="9.5" r="1.6"/><path d="M4 17.5l5-5 3.5 3.5 2.5-2.5 5 5"/></symbol>
+    <symbol id="i-video" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2.4"/><path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor"/></symbol>
+    <symbol id="i-audio" viewBox="0 0 24 24"><path d="M9 17.5V6l10-2v11.5"/><circle cx="6.8" cy="17.5" r="2.4"/><circle cx="16.8" cy="15.5" r="2.4"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M6.5 3.5h7.5l4.5 4.5v11a1.5 1.5 0 0 1-1.5 1.5h-10.5A1.5 1.5 0 0 1 5 19V5a1.5 1.5 0 0 1 1.5-1.5z"/><path d="M13.5 3.8V8.5h4.7"/></symbol>
+    <symbol id="i-channel" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2.4"/><path d="M7 9.5h4v4H7zM13.5 9.5H17M13.5 13H17M7 16h10"/></symbol>
+    <symbol id="i-group" viewBox="0 0 24 24"><circle cx="9" cy="9" r="3"/><circle cx="16.5" cy="10" r="2.4"/><path d="M3.5 18.5c.8-2.9 2.9-4.4 5.5-4.4s4.7 1.5 5.5 4.4M14.5 14.3c2.6-.4 4.8.9 5.8 3.7"/></symbol>
+    <symbol id="i-bookmark" viewBox="0 0 24 24"><path d="M7 4.5h10a1 1 0 0 1 1 1v14l-6-4-6 4v-14a1 1 0 0 1 1-1z"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M9 6v12M15 6v12"/></symbol>
+    <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6.5" y="6.5" width="11" height="11" rx="2"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></symbol>
+    <symbol id="i-more" viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="18" cy="12" r="1.3" fill="currentColor"/></symbol>
+    <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M11 12l8.5-8.5M16 7l2.5 2.5M14 9l2 2"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4.5 7h15M9.5 7V4.8h5V7M7 7l.9 12.2A1.5 1.5 0 0 0 9.4 20.5h5.2a1.5 1.5 0 0 0 1.5-1.3L17 7"/></symbol>
+    <symbol id="i-logout" viewBox="0 0 24 24"><path d="M14 4.5H6.5A1.5 1.5 0 0 0 5 6v12a1.5 1.5 0 0 0 1.5 1.5H14"/><path d="M10.5 12h9.5M16.5 8.5L20 12l-3.5 3.5"/></symbol>
+    <symbol id="i-power" viewBox="0 0 24 24"><path d="M12 3.5V11"/><path d="M7.2 6.5a7.5 7.5 0 1 0 9.6 0"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.8v2.2M12 19v2.2M2.8 12H5M19 12h2.2M5.5 5.5l1.6 1.6M16.9 16.9l1.6 1.6M5.5 18.5l1.6-1.6M16.9 7.1l1.6-1.6"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z"/></symbol>
+    <symbol id="i-auto" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 4l9 16H3z"/><path d="M12 10v4.5"/><circle cx="12" cy="17.2" r=".7" fill="currentColor"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5"/><circle cx="12" cy="7.8" r=".7" fill="currentColor"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M13.5 4.5H19.5V10.5M19.5 4.5l-8.5 8.5"/><path d="M17.5 14v4.5a1.5 1.5 0 0 1-1.5 1.5H6A1.5 1.5 0 0 1 4.5 18.5V8.5A1.5 1.5 0 0 1 6 7h4.5"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6.5h11M9 12h11M9 17.5h11"/><circle cx="4.8" cy="6.5" r="1" fill="currentColor"/><circle cx="4.8" cy="12" r="1" fill="currentColor"/><circle cx="4.8" cy="17.5" r="1" fill="currentColor"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12s-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></symbol>
+    <symbol id="i-win-min" viewBox="0 0 24 24"><path d="M6.5 12h11"/></symbol>
+    <symbol id="i-win-max" viewBox="0 0 24 24"><rect x="6.5" y="6.5" width="11" height="11" rx="1.2"/></symbol>
+    <symbol id="i-win-restore" viewBox="0 0 24 24"><rect x="6" y="8.5" width="9.5" height="9.5" rx="1.2"/><path d="M8.5 6h8.3A1.2 1.2 0 0 1 18 7.2v8.3"/></symbol>
+    <symbol id="i-win-close" viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></symbol>
+  </defs>
+</svg>
+
+<!-- shown until the app has answered for the first time -->
+<div id="splash">
+  <img class="for-dark" src="logo-dark.png" alt=""><img class="for-light" src="logo-light.png" alt="">
+  <div class="splash-name">TGetter</div>
+  <div class="splash-bar"><div></div></div>
+  <div class="splash-text" id="splash-text">Starting…</div>
+</div>
+
+<div id="app">
+  <!-- title bar: drag area, tabs, account menu, window buttons -->
+  <header id="titlebar">
+    <div class="brand drag"><img class="logo for-dark" src="logo-dark.png" alt=""><img class="logo for-light" src="logo-light.png" alt=""><span>TGetter</span></div>
+    <span class="tb-sep drag"></span>
+    <nav id="tabs" role="tablist">
+      <button class="tab active" data-page="account" role="tab">Account</button>
+      <button class="tab" data-page="chats" role="tab">Chats</button>
+      <button class="tab" data-page="downloads" role="tab">Downloads<span class="tab-badge" id="tab-dl-badge" hidden></span></button>
+    </nav>
+    <div class="drag tb-fill"></div>
+    <div class="activity-text" id="activity-text" hidden><span class="spinner tiny"></span><span id="activity-label"></span></div>
+    <button id="acct-chip" class="acct-chip" aria-haspopup="menu">
+      <span class="dot" id="acct-dot"></span><span id="acct-label">Not signed in</span><svg class="ic sm"><use href="#i-chevron-down"/></svg>
+    </button>
+    <div class="win-buttons" id="win-buttons">
+      <span class="tb-sep"></span>
+      <button class="win-btn" id="win-min" title="Minimize"><svg class="ic"><use href="#i-win-min"/></svg></button>
+      <button class="win-btn" id="win-max" title="Maximize"><svg class="ic"><use id="win-max-icon" href="#i-win-max"/></svg></button>
+      <button class="win-btn close" id="win-close" title="Close"><svg class="ic"><use href="#i-win-close"/></svg></button>
+    </div>
+  </header>
+  <div id="activity-bar" hidden><div></div></div>
+
+  <main id="pages">
+    <!-- ============================== Account -->
+    <section class="page active" id="page-account">
+      <div class="page-inner narrow">
+        <h1>Your account</h1>
+        <p class="lead">Manage your Telegram sessions for downloading chats.</p>
+        <div class="account-card" id="account-card"></div>
+
+        <div class="section-head">
+          <h2>Saved sessions</h2>
+        </div>
+        <div class="session-list" id="session-list"></div>
+        <div class="row gap">
+          <button class="btn outline" id="btn-add"><svg class="ic"><use href="#i-plus"/></svg>Add account</button>
+          <button class="btn outline" id="btn-import"><svg class="ic"><use href="#i-upload"/></svg>Import session</button>
+        </div>
+        <p class="note"><svg class="ic sm sage"><use href="#i-lock"/></svg><span>Sessions are encrypted on this device with your password (scrypt, AES-256, HMAC-SHA256). The decrypted login key only exists in memory while a session is open.</span></p>
+        <p class="note muted small" id="sessions-dir"></p>
+      </div>
+    </section>
+
+    <!-- ============================== Chats -->
+    <section class="page" id="page-chats">
+      <div class="page-inner split">
+        <div class="col-main">
+          <h1>Choose chats</h1>
+          <p class="lead">Select the conversations you want to download from.</p>
+          <div class="row gap toolbar">
+            <label class="search"><svg class="ic"><use href="#i-search"/></svg><input id="chat-search" placeholder="Search chats…" spellcheck="false" autocomplete="off"></label>
+            <div class="select-wrap"><select id="chat-kind">
+              <option value="all">All types</option><option value="user">People</option><option value="group">Groups</option><option value="channel">Channels</option><option value="selected">Selected</option>
+            </select><svg class="ic sm"><use href="#i-chevron-down"/></svg></div>
+            <button class="btn icon outline" id="btn-refresh" title="Read the chat list again"><svg class="ic"><use href="#i-refresh"/></svg></button>
+          </div>
+          <div class="chat-list" id="chat-list" tabindex="0"></div>
+          <div class="list-foot">
+            <span id="chat-count" class="accent-text">No chats selected</span>
+            <span class="sep">|</span>
+            <button class="link" id="btn-clear-sel">Clear selection</button>
+            <button class="link" id="btn-select-shown">Select all shown</button>
+          </div>
+        </div>
+        <aside class="col-side" id="options">
+          <h1 class="h-side">Download options</h1>
+          <label class="field-label">Destination folder</label>
+          <div class="path-field">
+            <svg class="ic"><use href="#i-folder"/></svg>
+            <input id="opt-out" spellcheck="false" autocomplete="off">
+            <button class="btn icon ghost" id="btn-browse" title="Choose folder"><svg class="ic"><use href="#i-folder"/></svg></button>
+          </div>
+          <label class="check"><input type="checkbox" id="opt-subfolder"><span class="box"></span>Separate folder per chat</label>
+          <p class="hint">Always on when several chats are selected.</p>
+
+          <label class="field-label">Media types</label>
+          <div class="grid2" id="opt-kinds">
+            <label class="check"><input type="checkbox" data-kind="photo"><span class="box"></span>Photos</label>
+            <label class="check"><input type="checkbox" data-kind="audio"><span class="box"></span>Audio</label>
+            <label class="check"><input type="checkbox" data-kind="video"><span class="box"></span>Videos</label>
+            <label class="check"><input type="checkbox" data-kind="other"><span class="box"></span>Files</label>
+          </div>
+
+          <details class="advanced" id="opt-advanced">
+            <summary><svg class="ic sm chev"><use href="#i-chevron-right"/></svg>Advanced options</summary>
+            <label class="field-label">If a file already exists</label>
+            <div class="seg" id="opt-existing">
+              <button data-v="skip">Skip</button><button data-v="ask">Ask</button><button data-v="overwrite">Replace</button>
+            </div>
+            <div class="grid2 numbers">
+              <label class="field-label">Files at once<input type="number" id="opt-parallel" min="1" max="16"></label>
+              <label class="field-label">Chunks per big file<input type="number" id="opt-parts" min="1" max="16"></label>
+            </div>
+            <label class="field-label">File names</label>
+            <div class="select-wrap full"><select id="opt-naming"></select><svg class="ic sm"><use href="#i-chevron-down"/></svg></div>
+          </details>
+
+          <button class="btn primary big" id="btn-start"><svg class="ic"><use href="#i-download"/></svg>Start download</button>
+          <button class="btn outline full" id="btn-pick"><svg class="ic"><use href="#i-list"/></svg>Choose files…</button>
+          <p class="hint center" id="start-hint"></p>
+          <!-- the scan for "Choose files…" runs here, not on the Downloads page -->
+          <div class="scan-box" id="scan-box" hidden>
+            <div class="bar indeterminate"><div class="fill"></div></div>
+            <p class="scan-text" id="scan-text">Scanning the chats…</p>
+            <button class="btn outline full" id="btn-stop-scan"><svg class="ic"><use href="#i-stop"/></svg>Stop scanning</button>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ============================== Downloads -->
+    <section class="page" id="page-downloads">
+      <div class="page-inner narrow">
+        <h1>Downloads</h1>
+        <p class="lead" id="dl-lead">Download progress for your selected chats.</p>
+
+        <div id="dl-empty" class="empty">
+          <svg class="empty-ic"><use href="#i-download"/></svg>
+          <p>Nothing is downloading.</p>
+          <p class="muted">Choose chats on the <button class="link" data-go="chats">Chats</button> tab and press <b>Start download</b>.</p>
+        </div>
+
+        <div id="dl-run" hidden>
+          <div class="dl-head">
+            <h2 id="dl-title"></h2>
+            <span class="dl-pct" id="dl-pct"></span>
+          </div>
+          <div class="bar big" id="dl-bar"><div class="fill"></div></div>
+          <div class="dl-stats">
+            <span id="dl-files"></span><span id="dl-speed"></span><span id="dl-eta"></span>
+          </div>
+          <p class="muted small" id="dl-phase"></p>
+          <div class="row gap">
+            <button class="btn outline" id="btn-stop"><svg class="ic"><use href="#i-pause"/></svg>Finish current &amp; stop</button>
+            <button class="btn outline danger" id="btn-cancel"><svg class="ic"><use href="#i-stop"/></svg>Cancel</button>
+            <span class="muted small" id="cancel-note"></span>
+          </div>
+          <div class="active-list" id="active-list"></div>
+        </div>
+
+        <div class="completed" id="completed-wrap" hidden>
+          <div class="completed-head">
+            <button class="expander" id="completed-toggle"><svg class="ic sm chev"><use href="#i-chevron-right"/></svg><svg class="ic sm sage" id="completed-icon"><use href="#i-check"/></svg><span id="completed-label">Completed (0)</span></button>
+            <button class="btn outline" id="btn-open-folder"><svg class="ic"><use href="#i-folder"/></svg>Open folder</button>
+          </div>
+          <div class="completed-list" id="completed-list" hidden></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- activity log: shared by every page -->
+  <footer id="logbar">
+    <button class="expander" id="log-toggle"><svg class="ic sm chev"><use href="#i-chevron-right"/></svg>Activity log<span class="log-last" id="log-last"></span></button>
+    <pre id="log" hidden></pre>
+  </footer>
+</div>
+
+<!-- edge grips for resizing the frameless window (Windows) -->
+<div id="grips"><div data-edge="top"></div><div data-edge="bottom"></div><div data-edge="left"></div><div data-edge="right"></div><div data-edge="top-left"></div><div data-edge="top-right"></div><div data-edge="bottom-left"></div><div data-edge="bottom-right"></div></div>
+
+<div id="menu" class="menu" hidden></div>
+<div id="modal-root"></div>
+<div id="toasts"></div>
+
+<!-- The page's scripts share one global scope; core.js first, main.js (which starts the page) last. -->
+<script src="js/core.js"></script>
+<script src="js/shell.js"></script>
+<script src="js/account.js"></script>
+<script src="js/chats.js"></script>
+<script src="js/downloads.js"></script>
+<script src="js/dialogs.js"></script>
+<script src="js/picker.js"></script>
+<script src="js/closing.js"></script>
+<script src="js/demo.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
